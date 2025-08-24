@@ -1,0 +1,157 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mga Reaksiyong Kimikal ng Pagkabigo sa Pag-ibig</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .reaction-card {
+            transition: all 0.3s ease;
+        }
+        
+        .reaction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .summary-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Reaction data in Tagalog
+        const reactions = [
+            { number: 1, emoji: "💔", title: "Yugto ng Pagtanggi", description: "Hindi pa lubos na tinatanggap ang paghihiwalay." },
+            { number: 2, emoji: "😢", title: "Paglabas ng Luha", description: "Ipinapakalat ang damdamin sa pamamagitan ng luha." },
+            { number: 3, emoji: "🧠", title: "Pagbabago sa Kimika ng Utak", description: "Nagsisimulang mag-iba ang kimika ng utak para sa bagong realidad." },
+            { number: 4, emoji: "🚶‍♂️", title: "Paggalaw sa Pisikal", description: "Ang ehersisyong nagpapalabas ng endorfin upang kontrahin ang kalumbayan." },
+            { number: 5, emoji: "📝", title: "Terapiyang Pampanitikan", description: "Ang pagsusulat ay tumutulong na maunawaan ang damdamin at makakuha ng perspektibo." },
+            { number: 6, emoji: "🌱", title: "Bagong Paglago", description: "Natutuklasan ang bahagi ng iyong sarili na hindi nakadepende sa relasyon." },
+            { number: 7, emoji: "⏳", title: "Panahon bilang Tagapagpagaling", description: "Gradwal na pagbawas ng sakit ng damdamin sa paglipas ng panahon." },
+            { number: 8, emoji: "🤝", title: "Sistemang Suporta", description: "Depende sa mga kaibigan at pamilya para sa emosyonal na suporta." },
+            { number: 9, emoji: "✨", title: "Muling Pagtuklas sa Sarili", description: "Muli kang nakikipag-ugnayan sa mga libangan at interes na iniwan mo." },
+            { number: 10, emoji: "❤️", title: "Reset sa Emosyon", description: "Nauunlad ang katatagan at bukas sa bagong posibilidad." }
+        ];
+        
+        const SummaryContent = () => (
+            <div className="p-6">
+                <h3 className="text-xl font-bold mb-4">Buod: Ang Agham ng Pag-iheal</h3>
+                <p className="mb-4">
+                    Ang pagkabigo sa pag-ibig ay nagdudulot ng tunay na pagbabago sa kimika ng iyong utak, katulad ng pag-withdraw sa mga sustansiyang adiktibo.
+                </p>
+                <p className="mb-4">
+                    Ang mabuting balita ay na ang iyong utak ay maaaring umangkop muli sa bagong realidad, gaya ng dati nang umangkop sa pag-ibig.
+                    Bawat isa sa mga 10 reaksyong ito ay kumakatawan sa hakbang sa pagbuo ulit ng mga daan ng neuron at pagtatayo ng emosyonal na balanse.
+                </p>
+                <p>
+                    Sa pamamagitan ng malayang pakikilahok sa mga prosesong ito, hindi lamang ikaw ay nakakaraos sa pagkabigo kundi ikaw ay aktibong bumubuo ulit ng iyong utak para sa paglago, katatagan, at bagong pagkakataon. Tandaan, ang paggaling ay hindi tuwid, pero bawat maliit na hakbang ay mahalaga patungo sa pagbawi.
+                </p>
+            </div>
+        );
+        
+        function App() {
+            const [isSpeaking, setIsSpeaking] = useState(false);
+            const [speakingItem, setSpeakingItem] = useState(null);
+            const synth = window.speechSynthesis;
+            
+            const speakText = (text, itemNumber) => {
+                if (isSpeaking && speakingItem === itemNumber) {
+                    synth.cancel();
+                    setIsSpeaking(false);
+                    setSpeakingItem(null);
+                    return;
+                }
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'tl-PH'; // Tagalog language setting
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                
+                synth.cancel();
+                synth.speak(utterance);
+                
+                setIsSpeaking(true);
+                setSpeakingItem(itemNumber);
+                
+                utterance.onend = () => {
+                    setIsSpeaking(false);
+                    setSpeakingItem(null);
+                };
+            };
+            
+            const ReactionCard = ({ reaction }) => (
+                <div 
+                    className={`reaction-card bg-white rounded-lg shadow-md p-6 cursor-pointer ${isSpeaking && speakingItem === reaction.number ? 'ring-2 ring-blue-500' : ''}`}
+                    onClick={() => speakText(`${reaction.title}. ${reaction.description}`, reaction.number)}
+                >
+                    <div className="flex items-center mb-4">
+                        <span className="text-4xl mr-4">{reaction.emoji}</span>
+                        <span className="font-bold text-xl">{reaction.number}.</span>
+                    </div>
+                    <h3 className="font-semibold text-lg mb-2">{reaction.title}</h3>
+                    <p className="text-gray-600">{reaction.description}</p>
+                    {isSpeaking && speakingItem === reaction.number && (
+                        <div className="mt-4 flex justify-center">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                        </div>
+                    )}
+                </div>
+            );
+            
+            return (
+                <div className="container mx-auto px-4 py-8 max-w-4xl">
+                    <header className="text-center mb-12">
+                        <h1 className="text-4xl font-bold text-white mb-4">10 Mga Reaksiyong Kimikal ng Pagkabigo sa Pag-ibig</h1>
+                        <p className="text-xl text-white opacity-90">Pag-iheal sa pamamagitan ng Agham: Lumipat Nang Mabilis Gamit ang Panuntunan ng Isang Taon</p>
+                    </header>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                        {reactions.map(reaction => (
+                            <ReactionCard key={reaction.number} reaction={reaction} />
+                        ))}
+                    </div>
+                    
+                    <div className="summary-card rounded-lg shadow-lg overflow-hidden">
+                        <div 
+                            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-4 flex justify-between items-center cursor-pointer"
+                            onClick={() => speakText(SummaryContent().props.children.props.children[0].props.children + '', 'summary')}
+                        >
+                            <h2 className="text-2xl font-bold">🧪 Buod na Siyensya</h2>
+                            <span className="text-2xl">➡️</span>
+                        </div>
+                        
+                        <div className={`${isSpeaking && speakingItem === 'summary' ? 'block' : 'hidden'}`}>
+                            <SummaryContent />
+                        </div>
+                    </div>
+                    
+                    <footer className="text-center mt-12 text-white">
+                        <p>Tandaan: Ang paggaling ay kailangan ng panahon, pero ipinapakitang ng agham na ang iyong utak ay muling bubuo ng kasiyahan.</p>
+                    </footer>
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
